@@ -1,0 +1,34 @@
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Generate initial population
+pop = [random.randint(0, 31) for _ in range(6)]
+
+for gen in range(10):
+
+    # Select best individuals
+    pop.sort(key=fitness, reverse=True)
+    parents = pop[:3]
+
+    # Crossover
+    children = []
+    for i in range(3):
+        a, b = random.sample(parents, 2)
+        child = (a + b) // 2
+        children.append(child)
+
+    # Mutation
+    for i in range(3):
+        if random.random() < 0.2:
+            children[i] = random.randint(0, 31)
+
+    # Update population
+    pop = parents + children
+
+# Display best solution
+best = max(pop, key=fitness)
+print("Best value of x:", best)
+print("Maximum fitness:", fitness(best))

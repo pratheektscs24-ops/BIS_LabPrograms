@@ -1,0 +1,25 @@
+import random
+
+# Objective function: Minimize f(x) = x²
+def fitness(x):
+    return x ** 2
+
+# Initialize cells
+cells = [random.randint(-10, 10) for _ in range(5)]
+
+for i in range(20):
+    new_cells = []
+
+    for j in range(5):
+        left = cells[(j - 1) % 5]
+        right = cells[(j + 1) % 5]
+
+        best = min([cells[j], left, right], key=fitness)
+        new_cells.append(best + random.uniform(-1, 1))
+
+    cells = new_cells
+
+best = min(cells, key=fitness)
+
+print("Best Solution:", round(best, 4))
+print("Minimum Fitness:", round(fitness(best), 4))

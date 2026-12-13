@@ -1,0 +1,95 @@
+
+import random
+
+# Distance matrix
+dist = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+]
+
+cities = ['A', 'B', 'C', 'D']
+
+# Parameters
+num_ants = 10
+iterations = 100
+alpha = 1
+beta = 2
+rho = 0.5
+Q = 100
+
+n = len(cities)
+
+# Initialize pheromone trails
+pheromone = [[1 for j in range(n)] for i in range(n)]
+
+best_route = None
+best_distance = float('inf')
+
+# ACO algorithm
+for iteration in range(iterations):
+
+    for ant in range(num_ants):
+
+        start = 0
+        route = [start]
+        unvisited = list(range(1, n))
+
+        while unvisited:
+
+            current = route[-1]
+            probabilities = []
+
+            for city in unvisited:
+                p = (pheromone[current][city] ** alpha) * \
+                    ((1 / dist[current][city]) ** beta)
+                probabilities.append(p)
+
+            total = sum(probabilities)
+            probabilities = [p / total for p in probabilities]
+
+            next_city = random.choices(
+                unvisited, weights=probabilities, k=1
+            )[0]
+
+            route.append(next_city)
+            unvisited.remove(next_city)
+
+        route.append(start)
+
+        # Calculate total distance
+        distance = sum(
+            dist[route[i]][route[i + 1]]
+            for i in range(n)
+        )
+
+        # Update best route
+        if distance < best_distance:
+            best_distance = distance
+            best_route = route.copy()
+
+    # Evaporate pheromones
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - rho)
+
+    # Deposit pheromones
+    for ant_route in [best_route]:
+        for i in range(n):
+            a = ant_route[i]
+            b = ant_route[i + 1]
+            pheromone[a][b] += Q / best_distance
+            pheromone[b][a] += Q / best_distance
+
+# Display result
+print("Ant Colony Optimization for TSP\n")
+print("Number of Cities:", n)
+print("Number of Ants:", num_ants)
+print("Number of Iterations:", iterations)
+
+print("\nBest Tour Found:")
+print(" -> ".join(cities[i] for i in best_route))
+
+print("\nMinimum Distance:", best_distance)
+print("\nAlgorithm Completed Successfully!")

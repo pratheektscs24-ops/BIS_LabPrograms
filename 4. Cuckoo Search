@@ -1,0 +1,33 @@
+
+import random
+
+def fitness(x):
+    return x**2
+
+n = 10
+pa = 0.25
+iterations = 50
+
+nests = [random.uniform(-10, 10) for _ in range(n)]
+
+for i in range(iterations):
+
+    best = min(nests, key=fitness)
+
+    # Generate new solution using a simplified random flight
+    new = best + random.uniform(-1, 1)
+
+    j = random.randint(0, n - 1)
+
+    if fitness(new) < fitness(nests[j]):
+        nests[j] = new
+
+    # Abandon worst nests
+    nests.sort(key=fitness)
+    for j in range(int(n * pa)):
+        nests[-(j + 1)] = random.uniform(-10, 10)
+
+best = min(nests, key=fitness)
+
+print("Best Solution:", round(best, 4))
+print("Best Fitness:", round(fitness(best), 4))

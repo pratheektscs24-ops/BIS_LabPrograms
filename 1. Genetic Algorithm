@@ -1,0 +1,36 @@
+
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Initialize population
+population = [random.randint(0, 31) for _ in range(6)]
+
+# Genetic Algorithm
+for generation in range(20):
+
+    # Selection
+    population.sort(key=fitness, reverse=True)
+    parents = population[:3]
+
+    # Crossover
+    offspring = []
+    for i in range(3):
+        child = (parents[i] + parents[(i + 1) % 3]) // 2
+        offspring.append(child)
+
+    # Mutation
+    for i in range(len(offspring)):
+        if random.random() < 0.2:
+            offspring[i] = random.randint(0, 31)
+
+    # New population
+    population = parents + offspring
+
+# Best solution
+best = max(population, key=fitness)
+
+print("Best Solution:", best)
+print("Maximum Fitness:", fitness(best))
